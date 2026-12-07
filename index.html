@@ -1,0 +1,2370 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>ЕГЭ Русский · Умный тренажёр</title>
+  <style>
+    :root {
+      --bg-body: #09090b;
+      --bg-card: rgba(24, 24, 30, 0.86);
+      --bg-surface: rgba(34, 34, 42, 0.78);
+      --bg-surface-solid: #1e1e24;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      --accent: #8b5cf6;
+      --accent-hover: #7c3aed;
+      --accent-glow: rgba(139, 92, 246, 0.28);
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --red: #f43f5e;
+      --red-bg: rgba(244, 63, 94, 0.14);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px;
+      min-height: 100vh;
+      background-color: var(--bg-body);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(139, 92, 246, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 85% 85%, rgba(59, 130, 246, 0.10) 0%, transparent 45%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 920px;
+      background: var(--bg-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    /* TOP BAR */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+      max-width: 100%;
+    }
+
+    .task-select-wrap {
+      display: flex;
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: 100%;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .trh-select {
+      height: 42px;
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: 100%;
+      width: 100%;
+      border-radius: 12px;
+      padding: 0 12px;
+      background: var(--bg-surface-solid);
+      border: 1.5px solid var(--accent);
+      color: var(--text-main);
+      font-size: 0.95em;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.12);
+    }
+
+    .btn-cheat {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-solid);
+      color: #c4b5fd;
+      font-size: 1.1em;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: 0.15s;
+    }
+
+    .btn-cheat:hover,
+    .btn-cheat.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .tools-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pill-btn {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-solid);
+      color: var(--text-main);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.82em;
+      white-space: nowrap;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--accent);
+      background: #272730;
+    }
+
+    .pill-btn.active-err {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+    }
+
+    .pill-btn.active-type {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    .pill-btn.active-timer {
+      background: #0d9488;
+      color: #fff;
+      border-color: #0d9488;
+    }
+
+    .pill-btn.active-sprint {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.35);
+    }
+
+    /* RULE FILTER PILLS */
+    .rule-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .rule-filters-lbl {
+      font-size: 0.76em;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-right: 4px;
+    }
+
+    .rf-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      font-size: 0.79em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .rf-chip:hover {
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .rf-chip.active {
+      background: rgba(139, 92, 246, 0.22);
+      border-color: var(--accent);
+      color: #ddd6fe;
+    }
+
+    /* CHEATSHEET PANEL */
+    .cheat-box {
+      display: none;
+      background: rgba(139, 92, 246, 0.08);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      font-size: 0.88em;
+      line-height: 1.55;
+    }
+
+    .cheat-box.open {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .cheat-title {
+      font-weight: 800;
+      color: #c4b5fd;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cheat-box ul {
+      margin: 4px 0 0 18px;
+      padding: 0;
+      color: var(--text-main);
+    }
+
+    .cheat-box li {
+      margin-bottom: 4px;
+    }
+
+    /* DRAWER (ADD / SEARCH / BACKUP) */
+    .trh-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      background: var(--bg-surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .trh-drawer.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .drawer-tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .d-tab {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.84em;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .d-tab.active {
+      background: rgba(139, 92, 246, 0.18);
+      border-color: rgba(139, 92, 246, 0.4);
+      color: #e9d5ff;
+    }
+
+    .d-pane {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .d-pane.active {
+      display: flex;
+    }
+
+    .trh-drawer-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .trh-f {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .trh-f label {
+      font-size: 0.76em;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .trh-f input,
+    .trh-f select,
+    .trh-f textarea {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #141418;
+      color: var(--text-main);
+      font-size: 0.9em;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .trh-f input:focus,
+    .trh-f select:focus,
+    .trh-f textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .trh-f input,
+    .trh-f select {
+      height: 38px;
+    }
+
+    /* SEARCH LIST IN DRAWER */
+    .search-results {
+      max-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .sr-item {
+      background: #141418;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sr-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sr-word {
+      font-weight: 800;
+      font-size: 0.98em;
+    }
+
+    .sr-meta {
+      font-size: 0.78em;
+      color: var(--text-muted);
+    }
+
+    .sr-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sr-edit-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sr-edit-row input {
+      flex: 1;
+      min-width: 180px;
+      height: 32px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: #1e1e24;
+      color: var(--text-main);
+      font-size: 0.84em;
+    }
+
+    /* MASTERY PROGRESS BAR */
+    .mastery-wrap {
+      margin-bottom: 14px;
+    }
+
+    .mastery-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+    }
+
+    .mb-seg {
+      height: 100%;
+      transition: width 0.35s ease;
+    }
+
+    .mb-master {
+      background: #10b981;
+    }
+
+    .mb-good {
+      background: #3b82f6;
+    }
+
+    .mb-new {
+      background: #52525b;
+    }
+
+    .mb-hard {
+      background: #f43f5e;
+    }
+
+    .mastery-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.75em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .ml-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .ml-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ml-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* STATUS BAR ABOVE WORD CARD */
+    .trh-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.82em;
+      font-weight: 700;
+    }
+
+    .trh-badges-left,
+    .trh-badges-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .trh-badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .b-crit {
+      background: var(--red-bg);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+
+    .b-hard {
+      background: var(--amber-bg);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .b-new {
+      background: var(--blue-bg);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+
+    .b-good {
+      background: rgba(99, 102, 241, 0.16);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+
+    .b-mast {
+      background: var(--green-bg);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .b-type {
+      background: rgba(139, 92, 246, 0.16);
+      color: #ddd6fe;
+      border: 1px solid rgba(139, 92, 246, 0.35);
+    }
+
+    .b-sprint {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .lvl-pips {
+      display: inline-flex;
+      gap: 3px;
+      margin-left: 3px;
+    }
+
+    .lvl-pip {
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .lvl-pip.on {
+      background: currentColor;
+    }
+
+    .trh-del-btn {
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      background: transparent;
+      color: #fda4af;
+      font-size: 0.82em;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .trh-del-btn:hover {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+    }
+
+    /* MAIN WORD CARD */
+    .word-stage {
+      background: linear-gradient(180deg, rgba(16, 16, 21, 0.92) 0%, rgba(22, 22, 29, 0.96) 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 26px 18px;
+      margin-bottom: 16px;
+      min-height: 118px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .word-stage.state-ok {
+      border-color: rgba(16, 185, 129, 0.55);
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.12);
+    }
+
+    .word-stage.state-err {
+      border-color: rgba(244, 63, 94, 0.55);
+      box-shadow: 0 0 28px rgba(244, 63, 94, 0.12);
+    }
+
+    .trh-word-text {
+      font-size: clamp(1.55em, 4.6vw, 2.35em);
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      word-break: break-word;
+      line-height: 1.3;
+    }
+
+    .trh-word-text.sentence-mode {
+      font-size: clamp(1.55em, 4.6vw, 2.35em);
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: 0.4px;
+      text-align: center;
+      width: 100%;
+      max-width: 760px;
+    }
+
+    .gap-marker {
+      display: inline-block;
+      padding: 0 7px;
+      margin: 0 2px;
+      border-radius: 6px;
+      background: rgba(139, 92, 246, 0.22);
+      border: 1px dashed #a78bfa;
+      color: #ddd6fe;
+      font-weight: 800;
+    }
+
+    .hl-ok {
+      color: #34d399;
+      font-weight: 900;
+      background: rgba(16, 185, 129, 0.16);
+      padding: 0 5px;
+      border-radius: 6px;
+      border-bottom: 2px solid #10b981;
+    }
+
+    .hl-wrong {
+      color: #fb7185;
+      text-decoration: line-through;
+      opacity: 0.9;
+      margin-right: 4px;
+      font-weight: 800;
+    }
+
+    /* EXPLANATION CALLOUT (5th COLUMN) */
+    .explain-box {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 3px solid var(--accent);
+      color: #e4e4e7;
+      font-size: 0.92em;
+      line-height: 1.45;
+      max-width: 720px;
+      text-align: left;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .explain-box b {
+      color: #c4b5fd;
+    }
+
+    /* CHOICE BUTTONS */
+    .trh-pair {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .trh-choice-btn {
+      flex: 1;
+      min-width: 130px;
+      max-width: 260px;
+      min-height: 58px;
+      padding: 8px 18px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-surface-solid);
+      color: var(--text-main);
+      font-size: 1.24em;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+      transition: transform 0.08s, border-color 0.15s, background 0.15s;
+    }
+
+    .trh-choice-btn:hover {
+      border-color: var(--accent);
+      background: #262630;
+    }
+
+    .trh-choice-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .trh-idk-btn {
+      min-width: 135px;
+      min-height: 58px;
+      padding: 8px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      font-size: 0.98em;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .trh-idk-btn:hover {
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+
+    /* ACTIONS BAR */
+    .trh-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .trh-btn {
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 11px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92em;
+      transition: 0.15s;
+    }
+
+    .trh-btn-next {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      color: #fff;
+      box-shadow: 0 6px 18px var(--accent-glow);
+    }
+
+    .trh-btn-next:hover {
+      filter: brightness(1.08);
+    }
+
+    .trh-btn-log {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      margin-left: auto;
+    }
+
+    .trh-btn-log:hover {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .trh-stat-pill {
+      font-size: 0.88em;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* SPRINT SUMMARY CARD */
+    .sprint-summary {
+      background: linear-gradient(180deg, rgba(24, 24, 32, 0.95), rgba(16, 16, 22, 0.98));
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 16px;
+      padding: 24px 18px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .sprint-score {
+      font-size: 2.6em;
+      font-weight: 900;
+      background: linear-gradient(135deg, #fde68a, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 6px 0;
+    }
+
+    .sprint-mistakes-list {
+      margin: 14px auto;
+      max-width: 600px;
+      text-align: left;
+      background: rgba(244, 63, 94, 0.08);
+      border: 1px solid rgba(244, 63, 94, 0.25);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88em;
+      color: #fecdd3;
+    }
+
+    /* COMPACT STATS TILES */
+    .trh-tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 680px) {
+      body {
+        padding: 10px;
+        overflow-x: hidden;
+      }
+
+      .app-shell {
+        padding: 14px;
+        border-radius: 16px;
+        max-width: 100%;
+      }
+
+      .task-select-wrap {
+        flex: 0 0 100%;
+        width: 100%;
+      }
+
+      .trh-select {
+        font-size: 0.88em;
+        padding: 0 10px;
+      }
+
+      .trh-tiles-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .trh-btn-log {
+        margin-left: 0;
+        width: 100%;
+      }
+
+      .trh-btn-next {
+        flex: 1;
+      }
+    }
+
+    .trh-tile {
+      background: rgba(18, 18, 23, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .trh-tile-lbl {
+      font-size: 0.75em;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .trh-tile-val {
+      font-size: 1.35em;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .trh-tile-sub {
+      font-size: 0.73em;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #27272a;
+      color: #fff;
+      border: 1px solid #52525b;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.88em;
+      z-index: 9999;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      display: none;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell" id="app"></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SELECTED_TASK_KEY = "rus_hub_selected_task_v2";
+    const TIMER_ENABLED_KEY = "rus_hub_timer_enabled_v1";
+
+    const TASKS_META = [
+      {
+        num: "04",
+        title: "Задание 04 · Орфоэпия (ударения)",
+        file: "task04.txt",
+        opts: "ГЛАГ:Глаголы,СУЩ:Существительные,ПРИЛ:Прилагательные,ПРИЧ:Причастия и деепричастия,НАР:Наречия",
+        cheat: `<b>Запоминалки для Задания 04:</b>
+          <ul>
+            <li><b>Глаголы на -ИТЬ:</b> чаще ударение на окончание — <i>звонИт, включИт, вручИт, сверлИт, кровоточИт, облегчИт, ободрИт, углубит</i>. Исключения: <i>опОшлить, освЕдомиться, озлОбить, клЕить</i>.</li>
+            <li><b>Женский род прош. вр.:</b> ударение падает на окончание -А — <i>бралА, взялА, гналА, звалА, лилА, пилА, рвалА, снялА, создалА</i>. Исключения: <i>клАла, крАла, слАла, стлАла</i>.</li>
+            <li><b>Существительные:</b> <i>бАнты, тОрты, шАрфы, крАны, лИфты</i> (в мн. ч. ударение остаётся на основе); <i>жалюзИ, партЕр, диспансЕр, каталОг, некролОг, квартАл, цепочка (цепОчка)</i>.</li>
+          </ul>`
+      },
+      {
+        num: "05",
+        title: "Задание 05 · Паронимы",
+        file: "task05.txt",
+        opts: "Пароним:По значению,Словарн:Запомнить",
+        cheat: `<b>Частые ловушки в паронимах (Задание 05):</b>
+          <ul>
+            <li><b>Абонент</b> (человек/клиент) — <b>абонемент</b> (документ/право пользования).</li>
+            <li><b>Адресат</b> (получатель) — <b>адресант</b> (отправитель).</li>
+            <li><b>Невежа</b> (грубый, невоспитанный) — <b>невежда</b> (необразованный).</li>
+            <li><b>Одеть</b> (кого-то: ребёнка) — <b>надеть</b> (что-то на себя: пальто).</li>
+            <li><b>Эффектный</b> (производящий впечатление) — <b>эффективный</b> (дающий результат).</li>
+            <li><b>Гуманитарный</b> (относящийся к человеку/наукам) — <b>гуманный</b> (человечный).</li>
+          </ul>`
+      },
+      {
+        num: "07",
+        title: "Задание 07 · Морфологические нормы",
+        file: "task07.txt",
+        opts: "СУЩ:Род и мн. число существительных,ЧИСЛ:Числительные,ПРИЛ:Степени сравнения,ГЛАГ:Формы глаголов,МЕСТ:Местоимения",
+        cheat: `<b>Шпаргалка по морфологическим нормам (Задание 07):</b>
+          <ul>
+            <li><b>Нулевое окончание (Р. п. мн. ч.):</b> парные предметы (<i>ботинок, сапог, чулок, валенок</i>, НО: <i>носк<b>ов</b>, гольф<b>ов</b></i>), национальности (<i>грузин, армян, татар</i>, НО: <i>монгол<b>ов</b>, узбек<b>ов</b>, киргиз<b>ов</b></i>), единицы измерения (<i>ампер, ватт, вольт</i>, НО: <i>грамм<b>ов</b>, килограмм<b>ов</b>, гектар<b>ов</b></i>).</li>
+            <li><b>Окончание -ОВ (Р. п. мн. ч.):</b> овощи/фрукты (<i>помидор<b>ов</b>, апельсин<b>ов</b>, баклажан<b>ов</b></i>, НО: <i>яблок</i>).</li>
+            <li><b>Числительные:</b> <i>ОБА</i> (м. и ср. род) / <i>ОБЕ</i> (ж. род); <i>ПОЛУТОРА</i> (И./В. п.) — <i>ПОЛУТОРАСТА</i> (остальные падежи).</li>
+            <li><b>Глаголы:</b> <i>ляг, лягте</i> (не «ляжь»); <i>поезжай</i> (не «ехай»); <i>клади</i> (не «ложи»), но <i>положи</i>.</li>
+          </ul>`
+      },
+      {
+        num: "09",
+        title: "Задание 09 · Правописание корней",
+        file: "task09.txt",
+        opts: "ПГ:ПГ (Проверяемая),СС:СС (Словарная),ЧГ:ЧГ (Чередующаяся)",
+        cheat: `<b>Чередующиеся корни (нельзя проверять ударением!):</b>
+          <ul>
+            <li><b>Зависят от суффикса -А-:</b> <i>бер/бир, дер/дир, мер/мир, пер/пир, тер/тир, блест/блист, жег/жиг, стел/стил, чет/чит</i> (исключения: <i>сочетать, сочетание</i>); <i>кас/кос</i> (<i>касаться — коснуться</i>); <i>лаг/лож</i> (исключение: <i>полог</i>).</li>
+            <li><b>Зависят от ударения:</b> <i>гар/гор</i> (без удар. О, искл. <i>выгарки</i>), <i>клан/клон</i> (без удар. О), <i>твар/твор</i> (без удар. О, искл. <i>утварь</i>), <i>зар/зор</i> (без удар. А, искл. <i>зоревать</i>).</li>
+            <li><b>Зависят от согласной:</b> <i>раст/ращ/рос</i> (искл. <i>росток, Ростов, Ростислав, ростовщик, отрасль</i>); <i>скак/скоч</i> (искл. <i>скачок, скачу</i>).</li>
+            <li><b>Зависят от смысла:</b> <i>мак/мок</i> (погружать в жидкость / пропускать влагу), <i>равн/ровн</i> (одинаковый / гладкий, прямой; искл. <i>равнина, ровесник, поровну, уровень</i>).</li>
+          </ul>`
+      },
+      {
+        num: "10",
+        title: "Задание 10 · Правописание приставок",
+        file: "task10.txt",
+        opts: "ПРИ/ПРЕ:ПРИ / ПРЕ,З/С:З / С в приставке,Ы/И:Ы / И после приставки,Ъ/Ь:Разделительные Ъ / Ь,НЕИЗМ:Неизменяемая приставка",
+        cheat: `<b>Правила для Задания 10:</b>
+          <ul>
+            <li><b>З / С на конце приставки:</b> перед звонким согласным — <b>З</b>, перед глухим — <b>С</b>. Приставки <i>З-</i> не бывает (<i>сделать, сбить, здание, здоровье, здесь</i>).</li>
+            <li><b>ПРИ- / ПРЕ-:</b> <b>ПРИ-</b> = приближение, присоединение, неполнота действия, близость; <b>ПРЕ-</b> = «очень» или «пере-». Запомнить: <i>преследовать, препятствие, пренебрегать, привилегия, приоритет, причудливый</i>.</li>
+            <li><b>Ы / И после приставок:</b> после русских приставок на согласный И → <b>Ы</b> (<i>сыграть</i>). Исключения: <i>МЕЖ-, СВЕРХ-</i> (<i>межинститутский</i>), иноязычные приставки (<i>дез-, контр-, пост-, суб-, супер-, транс-, пан-</i>) и слово <i>взимать</i>.</li>
+            <li><b>Ъ / Ь:</b> <b>Ъ</b> пишется только после приставок на согласный (и после <i>двух-, трёх-, четырёх-</i>) перед <i>Е, Ё, Ю, Я</i>. Внутри корня перед Е, Ё, Ю, Я, И пишется <b>Ь</b> (<i>вьюга, пьедестал</i>).</li>
+          </ul>`
+      },
+      {
+        num: "11",
+        title: "Задание 11 · Суффиксы разных частей речи",
+        file: "task11.txt",
+        opts: "ГЛАГ:Глагол,СУЩ:Существительное,ПРИЛ:Прилагательное,НАР:Наречие,ШИП:О / Е / Ё после шипящих",
+        cheat: `<b>Ключевые суффиксы (Задание 11):</b>
+          <ul>
+            <li><b>Глаголы (-ОВА-/-ЕВА- vs -ЫВА-/-ИВА-):</b> ставим в 1-е лицо ед. ч. (<i>я что делаю?</i>). Если оканчивается на <i>-ую/-юю</i> → пишем <b>-ОВА-/-ЕВА-</b> (<i>командую → командовать</i>). Если на <i>-ываю/-иваю</i> → пишем <b>-ЫВА-/-ИВА-</b> (<i>опаздываю → опаздывать</i>). Ударный <b>-ВА-</b> отбрасываем (<i>затмевать → затмить</i>).</li>
+            <li><b>Прилагательные:</b> <b>-ЧИВ- / -ЛИВ-</b> (всегда И: <i>доверчивый, заботливый</i>); <b>-ЕВ- / -ИВ-</b> (под ударением И: <i>красивый</i>, без ударения Е: <i>сиреневый</i>; искл. <i>милостивый, юродивый</i>).</li>
+            <li><b>Существительные:</b> <b>-ЕК- / -ИК-</b> (проверяем Р. п.: гласная выпала → <b>Е</b>: <i>замочек — замочка</i>; осталась → <b>И</b>: <i>ключик — ключика</i>).</li>
+            <li><b>Наречия:</b> с приставками <i>ИЗ-, ДО-, С-</i> на конце пишется <b>-А</b> (<i>издавна, досуха, слева</i>); с <i>В-, НА-, ЗА-</i> пишется <b>-О</b> (<i>влево, направо, заново</i>).</li>
+          </ul>`
+      },
+      {
+        num: "12",
+        title: "Задание 12 · Глаголы и причастия",
+        file: "task12.txt",
+        opts: "СПР1:I спряжение,СПР2:II спряжение,ПРОШ:Прошедшее время,ОМО:Омоним по смыслу",
+        cheat: `<b>Алгоритм для Задания 12:</b>
+          <ul>
+            <li><b>Шаг 1. Посмотри на время!</b> Перед суффиксами прошедшего времени (<b>-Л-, -ВШ-, -НН-</b>) пишется та же гласная, что и в инфинитиве перед <i>-ТЬ</i> (<i>се<b>я</b>ть → се<b>я</b>л, се<b>я</b>вший, засе<b>я</b>нный</i>).</li>
+            <li><b>Шаг 2. Настоящее/будущее время — определяй спряжение по инфинитиву:</b>
+              <br>• <b>II спряжение:</b> все на <i>-ИТЬ</i> (кроме <i>брить, стелить, зиждиться</i>) + 11 исключений (<i>гнать, держать, дышать, зависеть, видеть, слышать, обидеть, терпеть, вертеть, ненавидеть, смотреть</i>). Пишем <b>И, А, Я</b> (<i>-ИМ-, -АЩ-, -ЯЩ-</i>).
+              <br>• <b>I спряжение:</b> все остальные глаголы. Пишем <b>Е, У, Ю</b> (<i>-ЕМ-, -УЩ-, -ЮЩ-</i>).
+            </li>
+            <li><b>Запомнить:</b> <i>кле<b>и</b>ть</i> (II спр. → <i>клеят, клеящий</i>), <i>та<b>я</b>ть, ла<b>я</b>ть, ве<b>я</b>ть, се<b>я</b>ть, ре<b>я</b>ть, чу<b>я</b>ть, кашл<b>я</b>ть</i> (I спр. → <i>тают, тающий</i>).</li>
+          </ul>`
+      },
+      {
+        num: "13",
+        title: "Задание 13 · Слитно / раздельно с НЕ",
+        file: "task13.txt",
+        opts: "СЛИТНО:Пишется слитно,РАЗДЕЛЬНО:Пишется раздельно,ЗАВИС:Есть зависимые слова,КРАТК:Краткая форма",
+        cheat: `<b>Когда НЕ пишется РАЗДЕЛЬНО (Задание 13):</b>
+          <ul>
+            <li>С глаголами, деепричастиями, числительными, краткими причастиями (<i>работа не сдана</i>).</li>
+            <li>С полными причастиями, если есть <b>зависимые слова</b> (<i>не прочитанная мною книга</i>) или противопоставление с союзом <b>А</b>.</li>
+            <li>Если есть слова-магниты: <i>далеко не, вовсе не, отнюдь не, ничуть не, нисколько не</i>.</li>
+            <li>С притяжательными и относительными прилагательными (<i>не деревянный, не мамин</i>), со сравнительной степенью (<i>не выше</i>) и краткими прилагательными, не имеющими полной формы (<i>не рад, не должен, не готов, не обязан</i>).</li>
+          </ul>`
+      },
+      {
+        num: "14",
+        title: "Задание 14 · Слитно, дефис, раздельно",
+        file: "task14.txt",
+        opts: "СЛИТНО:Пишется слитно,РАЗДЕЛЬНО:Пишется раздельно,ДЕФИС:Пишется через дефис",
+        cheat: `<b>Частые слова в Задании 14:</b>
+          <ul>
+            <li><b>Через дефис:</b> <i>по-моему, по-прежнему, по-видимому, во-первых, кое-где, кто-то, из-за, из-под, точь-в-точь, бок о бок (раздельно!)</i>.</li>
+            <li><b>Слитно (союзы и предлоги):</b> <i>чтобы (= для того чтобы), тоже (= также = и), зато (= но), оттого (= поэтому), причём, притом, насчёт (= о), вроде (= подобно), вследствие (= из-за), навстречу (предлог)</i>.</li>
+            <li><b>Всегда раздельно:</b> <i>в течение, в продолжение, в заключение, в отличие от, в связи с, несмотря на (предлог) / не смотря (дееприч.), как будто, то есть, всё равно, в общем, в целом, по двое, на миг, на ходу, с разбегу</i>.</li>
+          </ul>`
+      },
+      {
+        num: "15",
+        title: "Задание 15 · Правописание Н и НН",
+        file: "task15.txt",
+        opts: "Н:Пишется одна Н,НН:Пишется НН,ИСКЛ:Слово-исключение",
+        cheat: `<b>Алгоритм Н / НН (Задание 15):</b>
+          <ul>
+            <li><b>От существительных:</b>
+              <br>• <b>Н:</b> суффиксы <i>-АН-, -ЯН-, -ИН-</i> (<i>кожаный, серебряный, гусиный</i>). Исключения: <b>стеклянный, оловянный, деревянный</b>.
+              <br>• <b>НН:</b> суффиксы <i>-ОНН-, -ЕНН-</i> (<i>станционный, утренний</i>; искл. <b>ветреный</b>, но <i>безветренный</i>) + стык морфем (<i>сон + н = сонный</i>).
+            </li>
+            <li><b>От глаголов (полные формы):</b> пишем <b>НН</b>, если есть хотя бы 1 из 4 признаков:
+              <br>1) приставка (кроме <i>НЕ-</i>): <i>покрашенный</i> (но <i>крашеный</i>);
+              <br>2) зависимые слова: <i>жареная в масле картошка</i> (но <i>жареная картошка</i>);
+              <br>3) суффиксы <i>-ОВА- / -ЕВА-</i>: <i>маринованный</i> (искл. <i>кованый, жёваный</i>);
+              <br>4) совершенный вид (что сделать?): <i>решённая задача</i> (искл. <i>раненый</i>).
+            </li>
+            <li><b>Краткие причастия:</b> всегда <b>Н</b> (<i>ошибки исправлены</i>).</li>
+          </ul>`
+      },
+      {
+        num: "16",
+        title: "Задание 16 · Запятые в ССП и при однородных",
+        file: "task16.txt",
+        opts: "НУЖНА:Запятая ставится,НЕ НУЖНА:Запятая не ставится (общий член)",
+        cheat: `<b>Ловушки Задания 16 (нужна 1 запятая):</b>
+          <ul>
+            <li><b>Общий второстепенный член в начале ССП:</b> если в начале предложения есть общее обстоятельство или дополнение, относящееся к обеим грамматическим основам, запятая перед <i>И</i> <b>не ставится</b> (<i>Весной [листья распускаются] и [птицы поют]</i>).</li>
+            <li><b>Повторяющийся союз И:</b> запятая ставится между всеми однородными членами начиная со второго, даже если перед первым союза И нет (<i>Он любил книги, и музыку, и живопись</i>).</li>
+            <li><b>Двойные союзы:</b> <i>не только ..., но и ...</i>; <i>как ..., так и ...</i> — запятая ставится только перед второй частью.</li>
+          </ul>`
+      },
+      {
+        num: "17",
+        title: "Задание 17 · Причастные и деепричастные обороты",
+        file: "task17.txt",
+        opts: "ОБОСОБЛ:Выделяется запятыми,НЕ ОБОСОБЛ:Не выделяется",
+        cheat: `<b>Правила обособления (Задание 17):</b>
+          <ul>
+            <li><b>Причастный оборот:</b> выделяется запятыми, если стоит <b>ПОСЛЕ</b> определяемого слова, либо относится к <b>личному местоимению</b> (<i>я, мы, он...</i>) в любой позиции. Перед определяемым существительным — не выделяется (если нет добавочного значения причины/уступки).</li>
+            <li><b>Деепричастный оборот и одиночное деепричастие:</b> выделяются <b>всегда</b> независимо от места в предложении. Исключения: фразеологизмы (<i>бежать сломя голову, работать засучив рукава</i>) и деепричастия, перешедшие в наречия (<i>читать лёжа, идти молча</i>).</li>
+          </ul>`
+      },
+      {
+        num: "18",
+        title: "Задание 18 · Вводные слова и обращения",
+        file: "task18.txt",
+        opts: "ВВОДНОЕ:Вводное (выделяется),НЕ ВВОДНОЕ:Лже-вводное (не выделяется)",
+        cheat: `<b>Слова, которые НИКОГДА не бывают вводными (не выделяются!):</b>
+          <ul>
+            <li><i>авось, будто, как будто, ведь, в конечном счёте, вот, вряд ли, всё-таки, даже, едва ли, исключительно, именно, как раз, между тем, небось, обязательно, по традиции, приблизительно, примерно, притом, причём, просто, якобы</i>.</li>
+            <li><b>Слова-хамелеоны:</b> <i>однако</i> (в начале предложения = НО → без запятой; в середине/конце = вводное → с запятыми); <i>наконец</i> (= «и ещё» → вводное; = «под конец, в результате» → без запятой).</li>
+          </ul>`
+      },
+      {
+        num: "19",
+        title: "Задание 19 · Запятые в СПП",
+        file: "task19.txt",
+        opts: "НУЖНА:Запятая ставится,НЕ НУЖНА:Запятая не ставится",
+        cheat: `<b>Союзное слово КОТОРЫЙ (Задание 19):</b>
+          <ul>
+            <li>Запятая ставится на границе главного и придаточного предложений, а <b>не обязательно прямо перед словом «который»</b>!</li>
+            <li>Пример: <i>Дом, [на крыше <b>которого</b> сидел аист], стоял у реки</i> — запятая открывает придаточное перед словом «на», а не перед «которого».</li>
+          </ul>`
+      },
+      {
+        num: "20",
+        title: "Задание 20 · Стык союзов (ТО, НО, ТАК)",
+        file: "task20.txt",
+        opts: "НУЖНА:Запятая на стыке ставится,НЕ НУЖНА:Есть ТО/НО/ТАК (не ставится)",
+        cheat: `<b>Правило стыка союзов (и если, что когда, но хотя и т.п.):</b>
+          <ul>
+            <li>Посмотри в конец придаточного предложения: если дальше есть вторая часть двойного союза <b>ТО, НО, ТАК</b> — запятая на стыке союзов <b>НЕ ставится</b>.</li>
+            <li>Если слов <b>ТО, НО, ТАК</b> дальше нет — запятая на стыке союзов <b>СТАВИТСЯ</b>.</li>
+          </ul>`
+      },
+      {
+        num: "21",
+        title: "Задание 21 · Пунктуационный анализ (тире, двоеточие)",
+        file: "task21.txt",
+        opts: "БСП:Бессоюзное сложное,ПРИЛОЖ:Приложение,ПОДЛ-СКАЗ:Подлежащее и сказуемое,ОБОБЩ:Обобщающее слово",
+        cheat: `<b>Главные правила для Задания 21:</b>
+          <ul>
+            <li><b>Тире:</b> 1) между подлежащим и сказуемым; 2) в неполном предложении; 3) при приложении (часто в конце предложения); 4) при однородных членах после них перед обобщающим словом; 5) в БСП (резкая смена событий, противопоставление, следствие/вывод, условие/время); 6) при прямой речи.</li>
+            <li><b>Двоеточие:</b> 1) после обобщающего слова перед однородными; 2) в БСП (причина = <i>потому что</i>, пояснение = <i>а именно</i>, дополнение = <i>что</i>); 3) после слов автора перед прямой речью.</li>
+          </ul>`
+      }
+    ];
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => {el.style.display = "none";}, 2700);
+    }
+
+    function formatTypeLabel(code) {
+      const c = String(code || "").toUpperCase().trim();
+      const map = {
+        "ПГ": "ПГ · Проверяемая гласная",
+        "СС": "СС · Словарное слово",
+        "ЧГ": "ЧГ · Чередующаяся гласная",
+        "З/С": "З/С · Глухие и звонкие согласные",
+        "ЗС": "З/С · Глухие и звонкие согласные",
+        "ПРИ/ПРЕ": "ПРИ/ПРЕ · Значение или словарное",
+        "ПП": "ПРИ/ПРЕ · Значение или словарное",
+        "Ы/И": "Ы/И · После приставок на согласный",
+        "ЫИ": "Ы/И · После приставок на согласный",
+        "Ъ/Ь": "Ъ/Ь · Разделительные знаки",
+        "ЪЬ": "Ъ/Ь · Разделительные знаки",
+        "НЕИЗМ": "НЕИЗМ · Неизменяемая приставка",
+        "НП": "НЕИЗМ · Неизменяемая приставка",
+        "ГЛАГ": "ГЛАГ · Глагол",
+        "СУЩ": "СУЩ · Существительное",
+        "ПРИЛ": "ПРИЛ · Прилагательное",
+        "ПРИЧ": "ПРИЧ · Причастие / деепричастие",
+        "НАР": "НАР · Наречие",
+        "ЧИСЛ": "ЧИСЛ · Числительное",
+        "МЕСТ": "МЕСТ · Местоимение",
+        "ШИП": "ШИП · О / Е / Ё после шипящих",
+        "ШЦ": "ШЦ · После шипящих и Ц",
+        "СПР1": "I СПР · Е / У / Ю / -УЩ- / -ЮЩ- / -ЕМ-",
+        "I СПР": "I СПР · Е / У / Ю / -УЩ- / -ЮЩ- / -ЕМ-",
+        "СПР2": "II СПР · И / А / Я / -АЩ- / -ЯЩ- / -ИМ-",
+        "II СПР": "II СПР · И / А / Я / -АЩ- / -ЯЩ- / -ИМ-",
+        "ПРОШ": "ПРОШ · Гласная из инфинитива",
+        "ОМО": "ОМО · По лексическому значению",
+        "СЛИТНО": "СЛИТНО · Пишется слитно",
+        "РАЗДЕЛЬНО": "РАЗДЕЛЬНО · Пишется раздельно",
+        "ДЕФИС": "ДЕФИС · Пишется через дефис",
+        "ЗАВИС": "ЗАВИС · Есть зависимые слова",
+        "КРАТК": "КРАТК · Краткая форма",
+        "Н": "Н · Одна буква Н",
+        "НН": "НН · Две буквы НН",
+        "ИСКЛ": "ИСКЛ · Слово-исключение",
+        "НУЖНА": "Запятая ставится",
+        "НЕ НУЖНА": "Запятая не ставится",
+        "ОБОСОБЛ": "Обособляется запятыми",
+        "НЕ ОБОСОБЛ": "Не обособляется",
+        "ВВОДНОЕ": "Вводное (выделяется)",
+        "НЕ ВВОДНОЕ": "Лже-вводное (не выделяется)",
+        "БСП": "БСП · Бессоюзное сложное",
+        "ПРИЛОЖ": "Приложение",
+        "ПОДЛ-СКАЗ": "Тире между подлежащим и сказуемым",
+        "ОБОБЩ": "Обобщающее слово",
+        "ПАРОНИМ": "Пароним · По значению",
+        "СЛОВАРН": "Словарное · Запомнить"
+      };
+      return map[c] || c;
+    }
+
+    function formatDuration(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }
+
+    function getLocalDict(taskCode) {
+      try {
+        return JSON.parse(localStorage.getItem("rus_pwa_dict_" + taskCode) || "[]");
+      } catch (e) {return [];}
+    }
+
+    function saveLocalDict(taskCode, list) {
+      localStorage.setItem("rus_pwa_dict_" + taskCode, JSON.stringify(list));
+    }
+
+    // Supports 4 or 5 columns: | word | right | wrong | type | optional note |
+    function parseMarkdownTable(rawText) {
+      const result = [];
+      const seen = new Set();
+      rawText.split(/\r?\n/).forEach(line => {
+        const t = line.trim();
+        if (t.startsWith("|") && !t.includes("---")) {
+          const parts = t.split("|").slice(1, -1).map(s => s.trim());
+          const hasGap = parts[0] && (parts[0].includes("..") || /\(\d+\)/.test(parts[0]));
+          if (parts.length >= 3 && hasGap) {
+            const key = parts[0].toLowerCase().replace(/\s+/g, " ");
+            if (!seen.has(key)) {
+              seen.add(key);
+              const isTask04 = parts[1].length > 2 && /[А-ЯЁ]/.test(parts[1]) && /[а-яё]/.test(parts[1]);
+              result.push({
+                word: parts[0],
+                right: isTask04 ? parts[1] : parts[1].toUpperCase(),
+                wrong: isTask04 ? parts[2] : parts[2].toUpperCase(),
+                type: parts[3] ? parts[3].toUpperCase() : "",
+                note: parts[4] ? parts[4] : ""
+              });
+            }
+          }
+        }
+      });
+      return result;
+    }
+
+    function getWordMemory(taskCode) {
+      try {
+        return JSON.parse(localStorage.getItem("rus_trainer_mem_" + taskCode) || "{}");
+      } catch (e) {return {};}
+    }
+
+    function saveWordMemory(taskCode, obj) {
+      localStorage.setItem("rus_trainer_mem_" + taskCode, JSON.stringify(obj));
+    }
+
+    function getTotalTimeSaved(taskCode) {
+      return Number(localStorage.getItem("rus_trainer_time_" + taskCode) || 0);
+    }
+
+    function addTotalTimeSaved(taskCode, addSec) {
+      const prev = getTotalTimeSaved(taskCode);
+      localStorage.setItem("rus_trainer_time_" + taskCode, String(prev + addSec));
+    }
+
+    // 5-LEVEL MASTERY CALCULATION
+    // Level 0: Critical error (just missed, needs immediate spaced repeat)
+    // Level 1: Hard / In progress (had past errors or streak == 1 after error)
+    // Level 2: New word (never seen)
+    // Level 3: Known well (streak 2-3 without active errors)
+    // Level 4: Mastered (streak >= 4 without active errors — appears very rarely)
+    function getMasteryLevel(st) {
+      if (!st || ((st.ok || 0) === 0 && (st.totalErr || 0) === 0)) return 2;
+      if (typeof st.lvl === "number") return st.lvl;
+      if ((st.err || 0) >= 2) return 0;
+      if ((st.err || 0) === 1) return 1;
+      if ((st.streak || 0) >= 4) return 4;
+      if ((st.streak || 0) >= 2) return 3;
+      return 1;
+    }
+
+    function isSentenceItem(wordStr) {
+      return wordStr.length > 28 || /\(\d+\)/.test(wordStr) || wordStr.includes(" ");
+    }
+
+    function renderPromptWordCard(textEl, item) {
+      textEl.innerHTML = "";
+      const isSent = isSentenceItem(item.word);
+      textEl.classList.toggle("sentence-mode", isSent);
+
+      const gapMatch = item.word.match(/\(\d+\)|\.\./);
+      if (!gapMatch) {
+        textEl.textContent = item.word;
+        return;
+      }
+      const idx = gapMatch.index;
+      const token = gapMatch[0];
+      const before = item.word.slice(0, idx);
+      const after = item.word.slice(idx + token.length);
+
+      textEl.appendChild(document.createTextNode(before));
+      if (token === "..") {
+        textEl.appendChild(document.createTextNode(".."));
+      } else if (isSent) {
+        const spanGap = document.createElement("span");
+        spanGap.className = "gap-marker";
+        spanGap.textContent = token;
+        textEl.appendChild(spanGap);
+      } else {
+        textEl.appendChild(document.createTextNode(token));
+      }
+      textEl.appendChild(document.createTextNode(after));
+    }
+
+    function formatDisplayOption(val) {
+      if (val === "—" || val === "-" || val === "∅" || val === "НЕТ") return "без знака";
+      return val;
+    }
+
+    function renderSolvedWordCard(textEl, item, chosenVal, isCorrect) {
+      textEl.innerHTML = "";
+      const isSent = isSentenceItem(item.word);
+      textEl.classList.toggle("sentence-mode", isSent);
+
+      // Special case: Task 04 where right/wrong are full accented words (e.g. звонИт / звОнит)
+      const isFullAccentOption = item.right.length > 2 && /[А-ЯЁ]/.test(item.right) && /[а-яё]/.test(item.right) && !isSent;
+      if (isFullAccentOption) {
+        if (!isCorrect && chosenVal && chosenVal !== item.right) {
+          const spanWrong = document.createElement("span");
+          spanWrong.className = "hl-wrong";
+          spanWrong.textContent = chosenVal;
+          textEl.appendChild(spanWrong);
+          textEl.appendChild(document.createTextNode(" → "));
+        }
+        const spanRight = document.createElement("span");
+        spanRight.className = "hl-ok";
+        spanRight.textContent = item.right;
+        textEl.appendChild(spanRight);
+        return;
+      }
+
+      const gapMatch = item.word.match(/\(\d+\)|\.\./);
+      if (!gapMatch) {
+        textEl.textContent = item.word;
+        return;
+      }
+      const idx = gapMatch.index;
+      const token = gapMatch[0];
+      const before = item.word.slice(0, idx);
+      const after = item.word.slice(idx + token.length);
+
+      const isEmptyRight = (item.right === "—" || item.right === "-" || item.right === "∅" || item.right === "НЕТ");
+      const rightDisplay = isEmptyRight ? "∅" : item.right;
+
+      textEl.appendChild(document.createTextNode(before));
+      if (!isCorrect && chosenVal && chosenVal !== item.right) {
+        const isEmptyWrong = (chosenVal === "—" || chosenVal === "-" || chosenVal === "∅" || chosenVal === "НЕТ");
+        const wrongDisplay = isEmptyWrong ? "∅" : chosenVal;
+        const spanWrong = document.createElement("span");
+        spanWrong.className = "hl-wrong";
+        spanWrong.textContent = wrongDisplay;
+        textEl.appendChild(spanWrong);
+      }
+      const spanRight = document.createElement("span");
+      spanRight.className = "hl-ok";
+      spanRight.textContent = rightDisplay;
+      textEl.appendChild(spanRight);
+      textEl.appendChild(document.createTextNode(after));
+    }
+
+    function plainSolvedWord(item) {
+      const isFullAccentOption = item.right.length > 2 && /[А-ЯЁ]/.test(item.right) && /[а-яё]/.test(item.right) && !isSentenceItem(item.word);
+      if (isFullAccentOption) return item.right;
+      const isEmptyRight = (item.right === "—" || item.right === "-" || item.right === "∅" || item.right === "НЕТ");
+      const rep = isEmptyRight ? "" : item.right;
+      return item.word.replace(/\(\d+\)|\.\./, rep);
+    }
+
+    // STATE
+    let activeTask = localStorage.getItem(SELECTED_TASK_KEY) || "09";
+    if (!TASKS_META.some(t => t.num === activeTask)) activeTask = "09";
+    let timerEnabled = localStorage.getItem(TIMER_ENABLED_KEY) !== "0";
+    let showType = localStorage.getItem("rus_trainer_show_type_" + activeTask) === "1";
+    let onlyErrorsMode = false;
+    let activeRuleFilter = "ALL";
+    let activePool = [];
+    let currentItem = null;
+    let currentAnswered = false;
+
+    // Anti-repeat recent queue (last 3 words)
+    let recentQueue = [];
+
+    // Session metrics
+    let sessionTotal = 0;
+    let sessionCorrect = 0;
+    let sessionStreak = 0;
+    let sessionMistakes = [];
+    let sessionSeconds = 0;
+    let timerInterval = null;
+
+    // Sprint 20 mode state
+    let sprintMode = false;
+    let sprintTarget = 20;
+    let sprintCount = 0;
+    let sprintCorrect = 0;
+    let sprintSeconds = 0;
+    let sprintMistakeItems = [];
+    let sprintCustomPool = null; // when practicing sprint mistakes
+
+    const appEl = document.getElementById("app");
+
+    function startTimerLoop() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (timerEnabled && activePool.length > 0 && !document.hidden) {
+          sessionSeconds += 1;
+          if (sprintMode) sprintSeconds += 1;
+          addTotalTimeSaved(activeTask, 1);
+          const timeValEl = document.getElementById("tile-time-val");
+          const timeSubEl = document.getElementById("tile-time-sub");
+          if (timeValEl) timeValEl.textContent = formatDuration(sessionSeconds);
+          if (timeSubEl) timeSubEl.textContent = "всего: " + formatDuration(getTotalTimeSaved(activeTask));
+        }
+      }, 1000);
+    }
+
+    async function syncFromServerIfEmpty(taskMeta, force = false) {
+      let local = getLocalDict(taskMeta.num);
+      if (local.length === 0 || force) {
+        try {
+          const resp = await fetch("./" + taskMeta.file + "?v=" + Date.now());
+          if (resp.ok) {
+            const text = await resp.text();
+            const parsed = parseMarkdownTable(text);
+            if (parsed.length > 0) {
+              saveLocalDict(taskMeta.num, parsed);
+              if (force) showToast("✅ Обновлено с сервера: " + parsed.length + " слов");
+              return parsed;
+            }
+          }
+        } catch (e) {
+          if (force) showToast("⚠️ Нет связи с сервером (работаем офлайн)");
+        }
+      }
+      return local;
+    }
+
+    async function init() {
+      appEl.innerHTML = `
+        <div class="top-bar">
+          <div class="task-select-wrap">
+            <select class="trh-select" id="sel-task"></select>
+            <button class="btn-cheat" id="btn-cheat" title="Памятка-шпаргалка по заданию">?</button>
+          </div>
+          <div class="tools-row">
+            <button class="pill-btn" id="btn-sprint">⚡ Спринт 20</button>
+            <button class="pill-btn" id="btn-err">🔴 Ошибки</button>
+            <button class="pill-btn" id="btn-type"></button>
+            <button class="pill-btn" id="btn-timer"></button>
+            <button class="pill-btn" id="btn-add">📚 База / Бэкап</button>
+            <button class="pill-btn" id="btn-sync" title="Подтянуть словарь с сервера">🔄</button>
+            <button class="pill-btn" id="btn-reset" title="Сбросить прогресс задания">↺</button>
+          </div>
+        </div>
+        <div class="cheat-box" id="cheat-box"></div>
+        <div class="rule-filters" id="rule-filters"></div>
+        <div class="trh-drawer" id="drawer"></div>
+        <div id="arena"></div>
+      `;
+
+      const selTask = document.getElementById("sel-task");
+      TASKS_META.forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = t.num;
+        opt.textContent = t.title;
+        if (t.num === activeTask) opt.selected = true;
+        selTask.appendChild(opt);
+      });
+
+      const btnCheat = document.getElementById("btn-cheat");
+      btnCheat.onclick = () => {
+        const box = document.getElementById("cheat-box");
+        box.classList.toggle("open");
+        btnCheat.classList.toggle("active", box.classList.contains("open"));
+      };
+
+      const btnTimer = document.getElementById("btn-timer");
+      const syncTimerUI = () => {
+        btnTimer.textContent = timerEnabled ? "⏱ ВКЛ" : "⏱ ВЫКЛ";
+        btnTimer.classList.toggle("active-timer", timerEnabled);
+      };
+      syncTimerUI();
+      btnTimer.onclick = () => {
+        timerEnabled = !timerEnabled;
+        localStorage.setItem(TIMER_ENABLED_KEY, timerEnabled ? "1" : "0");
+        syncTimerUI();
+        renderTiles();
+      };
+
+      const btnType = document.getElementById("btn-type");
+      const syncTypeUI = () => {
+        btnType.textContent = showType ? "🏷 Правило: ВКЛ" : "🏷 Правило: ВЫКЛ";
+        btnType.classList.toggle("active-type", showType);
+      };
+      syncTypeUI();
+      btnType.onclick = () => {
+        if (sprintMode) {
+          showToast("⚡ В режиме Спринт подсказка правила отключена");
+          return;
+        }
+        showType = !showType;
+        localStorage.setItem("rus_trainer_show_type_" + activeTask, showType ? "1" : "0");
+        syncTypeUI();
+        updateTypeBadge();
+      };
+
+      const btnSprint = document.getElementById("btn-sprint");
+      btnSprint.onclick = () => {
+        if (activePool.length === 0) return;
+        sprintMode = !sprintMode;
+        sprintCustomPool = null;
+        if (sprintMode) {
+          sprintTarget = Math.min(20, activePool.length);
+          sprintCount = 0;
+          sprintCorrect = 0;
+          sprintSeconds = 0;
+          sprintMistakeItems = [];
+          btnSprint.classList.add("active-sprint");
+          btnSprint.textContent = "⚡ Спринт: 0/" + sprintTarget;
+          showToast("⚡ Спринт на " + sprintTarget + " слов! Подсказки отключены.");
+        } else {
+          btnSprint.classList.remove("active-sprint");
+          btnSprint.textContent = "⚡ Спринт 20";
+        }
+        renderTask();
+      };
+
+      selTask.onchange = async () => {
+        activeTask = selTask.value;
+        localStorage.setItem(SELECTED_TASK_KEY, activeTask);
+        showType = localStorage.getItem("rus_trainer_show_type_" + activeTask) === "1";
+        syncTypeUI();
+        activeRuleFilter = "ALL";
+        recentQueue = [];
+        sprintMode = false;
+        sprintCustomPool = null;
+        btnSprint.classList.remove("active-sprint");
+        btnSprint.textContent = "⚡ Спринт 20";
+        sessionTotal = 0; sessionCorrect = 0; sessionStreak = 0; sessionMistakes = []; sessionSeconds = 0;
+        await renderTask();
+      };
+
+      document.getElementById("btn-add").onclick = () => {
+        const dr = document.getElementById("drawer");
+        dr.classList.toggle("open");
+        if (dr.classList.contains("open")) renderSearchList();
+      };
+
+      const btnErr = document.getElementById("btn-err");
+      btnErr.onclick = () => {
+        onlyErrorsMode = !onlyErrorsMode;
+        btnErr.classList.toggle("active-err", onlyErrorsMode);
+        showNext();
+      };
+
+      document.getElementById("btn-sync").onclick = async () => {
+        const meta = TASKS_META.find(t => t.num === activeTask);
+        activePool = await syncFromServerIfEmpty(meta, true);
+        renderTask();
+      };
+
+      document.getElementById("btn-reset").onclick = () => {
+        if (confirm("Сбросить статистику изученных слов для Задания " + activeTask + "?")) {
+          localStorage.removeItem("rus_trainer_mem_" + activeTask);
+          sessionStreak = 0;
+          recentQueue = [];
+          showToast("↺ Память слов сброшена");
+          renderMasteryBar();
+          renderTiles();
+          showNext();
+        }
+      };
+
+      startTimerLoop();
+      await renderTask();
+    }
+
+    function renderCheatsheet() {
+      const box = document.getElementById("cheat-box");
+      const meta = TASKS_META.find(t => t.num === activeTask);
+      box.innerHTML = `
+        <div class="cheat-title">
+          <span>📖 Памятка · ${meta.title}</span>
+          <button class="pill-btn" style="height:26px;font-size:0.78em;" onclick="document.getElementById('cheat-box').classList.remove('open');document.getElementById('btn-cheat').classList.remove('active');">✕ Закрыть</button>
+        </div>
+        <div>${meta.cheat || "Памятка для этого задания скоро появится."}</div>
+      `;
+    }
+
+    function renderRuleFilters() {
+      const wrap = document.getElementById("rule-filters");
+      const meta = TASKS_META.find(t => t.num === activeTask);
+      const pairs = meta.opts.split(",").map(p => p.split(":"));
+
+      let html = `<span class="rule-filters-lbl">Тема:</span>`;
+      html += `<button class="rf-chip ${activeRuleFilter === "ALL" ? "active" : ""}" data-rf="ALL">Все (${activePool.length})</button>`;
+
+      pairs.forEach(([code, label]) => {
+        const cnt = activePool.filter(w => (w.type || "").toUpperCase() === code.toUpperCase()).length;
+        html += `<button class="rf-chip ${activeRuleFilter === code ? "active" : ""}" data-rf="${code}">${label}${cnt > 0 ? " · " + cnt : ""}</button>`;
+      });
+
+      wrap.innerHTML = html;
+      wrap.querySelectorAll(".rf-chip").forEach(btn => {
+        btn.onclick = () => {
+          const rf = btn.getAttribute("data-rf");
+          if (rf !== "ALL") {
+            const cnt = activePool.filter(w => (w.type || "").toUpperCase() === rf.toUpperCase()).length;
+            if (cnt === 0) {
+              showToast("⚠️ В базе пока нет слов с этим правилом");
+              return;
+            }
+          }
+          activeRuleFilter = rf;
+          recentQueue = [];
+          renderRuleFilters();
+          showNext();
+        };
+      });
+    }
+
+    function renderDrawer() {
+      const drawer = document.getElementById("drawer");
+      const meta = TASKS_META.find(t => t.num === activeTask);
+      const optsHtml = meta.opts.split(",").map(p => {
+        const [v, l] = p.split(":");
+        return `<option value="${v}">${l}</option>`;
+      }).join("");
+
+      drawer.innerHTML = `
+        <div class="drawer-tabs">
+          <button class="d-tab active" data-tab="pane-search">🔍 Поиск и правка (${activePool.length})</button>
+          <button class="d-tab" data-tab="pane-add">➕ Добавить / Импорт</button>
+          <button class="d-tab" data-tab="pane-backup">💾 Резервная копия (Бэкап)</button>
+        </div>
+
+        <div class="d-pane active" id="pane-search">
+          <div class="trh-f">
+            <input type="text" id="inp-search" placeholder="Начните вводить слово из Задания ${activeTask}..." />
+          </div>
+          <div class="search-results" id="search-results"></div>
+        </div>
+
+        <div class="d-pane" id="pane-add">
+          <div class="trh-drawer-row">
+            <div class="trh-f" style="flex:2; min-width:170px;">
+              <label>Слово (с .. или (1))</label>
+              <input type="text" id="inp-w" placeholder="к..сательная" />
+            </div>
+            <div class="trh-f" style="width:95px;">
+              <label>Верно</label>
+              <input type="text" id="inp-r" placeholder="А" />
+            </div>
+            <div class="trh-f" style="width:95px;">
+              <label>Ловушка</label>
+              <input type="text" id="inp-wr" placeholder="О" />
+            </div>
+            <div class="trh-f" style="flex:1; min-width:150px;">
+              <label>Правило</label>
+              <select id="inp-t">${optsHtml}</select>
+            </div>
+          </div>
+          <div class="trh-drawer-row">
+            <div class="trh-f" style="flex:1; min-width:220px;">
+              <label>Пояснение (необязательно — покажется при ошибке)</label>
+              <input type="text" id="inp-note" placeholder="Чередование КАС/КОС: есть суффикс -А-" />
+            </div>
+            <button class="pill-btn" id="btn-save-one" style="height:38px; background:var(--accent); color:#fff; border:none;">💾 Сохранить слово</button>
+          </div>
+          <div class="trh-f" style="margin-top:6px;">
+            <label>Массовый импорт таблицы Markdown (4 или 5 столбцов: | слово | верно | ловушка | правило | пояснение |)</label>
+            <textarea id="inp-bulk" rows="3" placeholder="| к..сательная | А | О | ЧГ | Есть суффикс -А- |"></textarea>
+          </div>
+          <div>
+            <button class="pill-btn" id="btn-save-bulk" style="background:var(--green); color:#fff; border:none;">📥 Импортировать таблицу</button>
+          </div>
+        </div>
+
+        <div class="d-pane" id="pane-backup">
+          <div style="font-size:0.86em; color:var(--text-muted); line-height:1.5;">
+            Все словари, уровни знания каждого слова и общее время занятий хранятся в памяти браузера. Скачайте файл резервной копии, чтобы перенести прогресс на другой телефон или восстановить после очистки кэша.
+          </div>
+          <div class="trh-drawer-row">
+            <button class="pill-btn" id="btn-export-json" style="background:var(--blue); color:#fff; border:none;">⬇️ Скачать бэкап (.json)</button>
+            <label class="pill-btn" style="cursor:pointer; margin:0;">
+              ⬆️ Загрузить из файла (.json)
+              <input type="file" id="inp-import-json" accept=".json" style="display:none;" />
+            </label>
+          </div>
+        </div>
+      `;
+
+      // Tabs switching
+      drawer.querySelectorAll(".d-tab").forEach(tab => {
+        tab.onclick = () => {
+          drawer.querySelectorAll(".d-tab").forEach(t => t.classList.remove("active"));
+          drawer.querySelectorAll(".d-pane").forEach(p => p.classList.remove("active"));
+          tab.classList.add("active");
+          document.getElementById(tab.getAttribute("data-tab")).classList.add("active");
+          if (tab.getAttribute("data-tab") === "pane-search") renderSearchList();
+        };
+      });
+
+      // Search input
+      const inpSearch = document.getElementById("inp-search");
+      inpSearch.oninput = () => renderSearchList();
+
+      // Save 1 word
+      document.getElementById("btn-save-one").onclick = () => {
+        const w = document.getElementById("inp-w").value.trim();
+        const rRaw = document.getElementById("inp-r").value.trim();
+        const wrRaw = document.getElementById("inp-wr").value.trim();
+        const t = document.getElementById("inp-t").value;
+        const note = document.getElementById("inp-note").value.trim();
+        const hasGap = w.includes("..") || /\(\d+\)/.test(w);
+        if (!hasGap || !rRaw || !wrRaw) {
+          showToast("❌ Заполните слово (с .. или (1)), верно и ловушку");
+          return;
+        }
+        const isTask04 = rRaw.length > 2 && /[А-ЯЁ]/.test(rRaw) && /[а-яё]/.test(rRaw);
+        const r = isTask04 ? rRaw : rRaw.toUpperCase();
+        const wr = isTask04 ? wrRaw : wrRaw.toUpperCase();
+
+        const list = getLocalDict(activeTask);
+        if (list.some(x => x.word.toLowerCase() === w.toLowerCase())) {
+          showToast("⚠️ Слово уже есть в базе");
+          return;
+        }
+        list.push({word: w, right: r, wrong: wr, type: t, note});
+        saveLocalDict(activeTask, list);
+        activePool = list;
+        document.getElementById("inp-w").value = "";
+        document.getElementById("inp-note").value = "";
+        showToast("✅ Добавлено: " + w);
+        renderTask();
+      };
+
+      // Bulk import
+      document.getElementById("btn-save-bulk").onclick = () => {
+        const raw = document.getElementById("inp-bulk").value;
+        const parsed = parseMarkdownTable(raw);
+        if (parsed.length === 0) {
+          showToast("❌ Не найдено строк формата | слово | верно | ловушка |");
+          return;
+        }
+        const list = getLocalDict(activeTask);
+        const mapExisting = new Map(list.map(x => [x.word.toLowerCase(), x]));
+        let added = 0, updated = 0;
+        parsed.forEach(item => {
+          const key = item.word.toLowerCase();
+          if (!mapExisting.has(key)) {
+            list.push(item);
+            mapExisting.set(key, item);
+            added++;
+          } else if (item.note && !mapExisting.get(key).note) {
+            mapExisting.get(key).note = item.note;
+            updated++;
+          }
+        });
+        saveLocalDict(activeTask, list);
+        activePool = list;
+        document.getElementById("inp-bulk").value = "";
+        drawer.classList.remove("open");
+        showToast(`✅ Новых: ${added}${updated ? ", обновлено пояснений: " + updated : ""}`);
+        renderTask();
+      };
+
+      // Export backup
+      document.getElementById("btn-export-json").onclick = () => {
+        const dump = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith("rus_")) {
+            dump[k] = localStorage.getItem(k);
+          }
+        }
+        const blob = new Blob([JSON.stringify(dump, null, 2)], {type: "application/json"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "ege_rus_backup_" + new Date().toISOString().slice(0, 10) + ".json";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("💾 Файл резервной копии скачан");
+      };
+
+      // Import backup
+      document.getElementById("inp-import-json").onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            let restored = 0;
+            Object.keys(parsed).forEach(k => {
+              if (k.startsWith("rus_")) {
+                localStorage.setItem(k, parsed[k]);
+                restored++;
+              }
+            });
+            showToast("✅ Восстановлено записей: " + restored);
+            renderTask();
+          } catch (err) {
+            showToast("❌ Ошибка чтения файла бэкапа");
+          }
+        };
+        reader.readAsText(file);
+      };
+    }
+
+    function renderSearchList() {
+      const box = document.getElementById("search-results");
+      if (!box) return;
+      const q = (document.getElementById("inp-search")?.value || "").trim().toLowerCase();
+      const mem = getWordMemory(activeTask);
+      const filtered = activePool.filter(w =>
+        !q || w.word.toLowerCase().includes(q) || (w.note && w.note.toLowerCase().includes(q))
+      ).slice(0, 30);
+
+      if (filtered.length === 0) {
+        box.innerHTML = `<div style="color:var(--text-dim); font-size:0.85em; padding:6px;">Ничего не найдено</div>`;
+        return;
+      }
+
+      const lvlNames = ["Крит. ошибка", "В работе", "Новое", "Хорошо", "Отлично"];
+      box.innerHTML = "";
+      filtered.forEach(item => {
+        const st = mem[item.word];
+        const lvl = getMasteryLevel(st);
+        const row = document.createElement("div");
+        row.className = "sr-item";
+        row.innerHTML = `
+          <div class="sr-top">
+            <div>
+              <span class="sr-word">${item.word}</span>
+              <span class="sr-meta"> → <b>${item.right}</b> (лов: ${item.wrong}) · ${lvlNames[lvl]}</span>
+            </div>
+            <div class="sr-actions">
+              <button class="pill-btn" style="height:28px; font-size:0.76em;" data-act="reset-st">↺ Сброс статуса</button>
+              <button class="pill-btn" style="height:28px; font-size:0.76em; color:#fda4af;" data-act="del">🗑</button>
+            </div>
+          </div>
+          <div class="sr-edit-row">
+            <input type="text" value="${(item.note || "").replace(/"/g, "&quot;")}" placeholder="Добавить или изменить пояснение..." />
+            <button class="pill-btn" style="height:32px; font-size:0.78em; background:var(--accent); color:#fff; border:none;" data-act="save-note">Сохранить пояснение</button>
+          </div>
+        `;
+
+        row.querySelector('[data-act="reset-st"]').onclick = () => {
+          const m = getWordMemory(activeTask);
+          delete m[item.word];
+          saveWordMemory(activeTask, m);
+          showToast("↺ Статус сброшен: " + item.word);
+          renderSearchList();
+          renderMasteryBar();
+          renderTiles();
+        };
+
+        row.querySelector('[data-act="del"]').onclick = () => {
+          const list = getLocalDict(activeTask).filter(x => x.word !== item.word);
+          saveLocalDict(activeTask, list);
+          const m = getWordMemory(activeTask);
+          delete m[item.word];
+          saveWordMemory(activeTask, m);
+          activePool = list;
+          showToast("🗑 Удалено: " + item.word);
+          renderSearchList();
+          renderMasteryBar();
+          renderTiles();
+        };
+
+        row.querySelector('[data-act="save-note"]').onclick = () => {
+          const val = row.querySelector("input").value.trim();
+          const list = getLocalDict(activeTask);
+          const found = list.find(x => x.word === item.word);
+          if (found) found.note = val;
+          saveLocalDict(activeTask, list);
+          activePool = list;
+          if (currentItem && currentItem.word === item.word) currentItem.note = val;
+          showToast("💾 Пояснение сохранено");
+        };
+
+        box.appendChild(row);
+      });
+    }
+
+    async function renderTask() {
+      renderCheatsheet();
+      const meta = TASKS_META.find(t => t.num === activeTask);
+      activePool = await syncFromServerIfEmpty(meta, false);
+      renderRuleFilters();
+      renderDrawer();
+
+      const arena = document.getElementById("arena");
+      if (activePool.length === 0) {
+        arena.innerHTML = `<div style="padding:20px 0;color:var(--text-muted);line-height:1.6;">База для <b>${meta.title}</b> пока пуста.<br/>Положите файл <b>${meta.file}</b> рядом с <code>index.html</code> на сервере (и нажмите <b>«🔄»</b>) или откройте <b>«📚 База / Бэкап → Добавить / Импорт»</b>, чтобы вставить таблицу слов.</div>`;
+        return;
+      }
+
+      arena.innerHTML = `
+        <div class="mastery-wrap" id="mastery-wrap"></div>
+        <div class="trh-status-bar">
+          <div class="trh-badges-left">
+            <span class="trh-badge" id="badge-state"></span>
+            <span class="trh-badge b-type" id="badge-type"></span>
+            <span class="trh-badge b-sprint" id="badge-sprint" style="display:none;"></span>
+          </div>
+          <div class="trh-badges-right">
+            <button class="trh-del-btn" id="btn-del-word">🗑 Убрать из базы</button>
+          </div>
+        </div>
+        <div class="word-stage" id="word-stage">
+          <div class="trh-word-text" id="word-card"></div>
+          <div class="explain-box" id="explain-box" style="display:none;"></div>
+        </div>
+        <div class="trh-pair" id="pair-row"></div>
+        <div class="trh-actions">
+          <button class="trh-btn trh-btn-next" id="btn-next">Следующее слово →</button>
+          <span class="trh-stat-pill" id="stat-pill"></span>
+          <button class="trh-btn trh-btn-log" id="btn-copy-log">📋 В журнал</button>
+        </div>
+        <div class="trh-tiles-grid" id="tiles-grid"></div>
+      `;
+
+      document.getElementById("btn-next").onclick = showNext;
+      document.getElementById("btn-del-word").onclick = () => {
+        if (!currentItem) return;
+        const list = getLocalDict(activeTask).filter(x => x.word !== currentItem.word);
+        saveLocalDict(activeTask, list);
+        const mem = getWordMemory(activeTask);
+        delete mem[currentItem.word];
+        saveWordMemory(activeTask, mem);
+        activePool = list;
+        showToast("🗑 Убрано: " + currentItem.word);
+        if (activePool.length === 0) renderTask();
+        else {renderRuleFilters(); renderMasteryBar(); renderTiles(); showNext();}
+      };
+
+      document.getElementById("btn-copy-log").onclick = async () => {
+        if (sessionTotal === 0) {
+          showToast("Сначала решите хотя бы 1 слово!");
+          return;
+        }
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const timeNote = timerEnabled ? ` (${formatDuration(sessionSeconds)})` : "";
+        const noteText = sessionMistakes.length > 0
+          ? `Ошибки${timeNote}: ${sessionMistakes.join(", ")}`
+          : `Тренажёр №${activeTask}${timeNote} (без ошибок)`;
+        const mdRow = `| ${todayStr} | ${sessionTotal} | ${sessionCorrect} | ${noteText} |`;
+        try {
+          await navigator.clipboard.writeText(mdRow);
+          showToast("📋 Строка для журнала скопирована!");
+        } catch (e) {
+          prompt("Скопируйте строку для журнала:", mdRow);
+        }
+        sessionTotal = 0; sessionCorrect = 0; sessionStreak = 0; sessionMistakes = []; sessionSeconds = 0;
+        renderTiles();
+      };
+
+      renderMasteryBar();
+      renderTiles();
+      showNext();
+    }
+
+    function renderMasteryBar() {
+      const wrap = document.getElementById("mastery-wrap");
+      if (!wrap) return;
+      const mem = getWordMemory(activeTask);
+      let cMaster = 0, cGood = 0, cNew = 0, cHard = 0;
+      activePool.forEach(w => {
+        const lvl = getMasteryLevel(mem[w.word]);
+        if (lvl === 4) cMaster++;
+        else if (lvl === 3) cGood++;
+        else if (lvl === 2) cNew++;
+        else cHard++;
+      });
+      const tot = activePool.length || 1;
+      wrap.innerHTML = `
+        <div class="mastery-bar">
+          <div class="mb-seg mb-master" style="width:${(cMaster / tot) * 100}%"></div>
+          <div class="mb-seg mb-good" style="width:${(cGood / tot) * 100}%"></div>
+          <div class="mb-seg mb-new" style="width:${(cNew / tot) * 100}%"></div>
+          <div class="mb-seg mb-hard" style="width:${(cHard / tot) * 100}%"></div>
+        </div>
+        <div class="mastery-legend">
+          <div class="ml-dots">
+            <span class="ml-item"><i class="ml-dot" style="background:#10b981;"></i>Отлично: ${cMaster}</span>
+            <span class="ml-item"><i class="ml-dot" style="background:#3b82f6;"></i>Хорошо: ${cGood}</span>
+            <span class="ml-item"><i class="ml-dot" style="background:#71717a;"></i>Новые: ${cNew}</span>
+            <span class="ml-item"><i class="ml-dot" style="background:#f43f5e;"></i>Повторить: ${cHard}</span>
+          </div>
+          <span>Освоено: ${Math.round(((cMaster + cGood) / tot) * 100)}%</span>
+        </div>
+      `;
+    }
+
+    function updateTypeBadge() {
+      const el = document.getElementById("badge-type");
+      if (!el || !currentItem) return;
+      const lbl = formatTypeLabel(currentItem.type);
+      const allowShow = !sprintMode && (showType || currentAnswered);
+      if (lbl && allowShow) {
+        el.textContent = lbl;
+        el.style.display = "inline-flex";
+      } else {
+        el.style.display = "none";
+      }
+    }
+
+    function renderTiles() {
+      const grid = document.getElementById("tiles-grid");
+      if (!grid) return;
+      const mem = getWordMemory(activeTask);
+      let totalOk = 0, totalErr = 0, hardCnt = 0;
+      activePool.forEach(w => {
+        const st = mem[w.word];
+        if (st) {
+          totalOk += st.ok || 0;
+          totalErr += st.totalErr || 0;
+          if (getMasteryLevel(st) <= 1) hardCnt++;
+        }
+      });
+      const allAtt = totalOk + totalErr;
+      const accPct = allAtt > 0 ? Math.round((totalOk / allAtt) * 100) : 0;
+      const timeVal = timerEnabled ? formatDuration(sessionSeconds) : "ПАУЗА";
+      const timeSub = "всего: " + formatDuration(getTotalTimeSaved(activeTask));
+
+      grid.innerHTML = `
+        <div class="trh-tile">
+          <div class="trh-tile-lbl">🎯 Точность</div>
+          <div class="trh-tile-val" style="color:#a78bfa;">${allAtt > 0 ? accPct + "%" : "—"}</div>
+          <div class="trh-tile-sub">${totalOk} верно / ${totalErr} ош.</div>
+        </div>
+        <div class="trh-tile">
+          <div class="trh-tile-lbl">🔥 Серия без ошибок</div>
+          <div class="trh-tile-val" style="color:#f59e0b;">${sessionStreak}</div>
+          <div class="trh-tile-sub">подряд в сессии</div>
+        </div>
+        <div class="trh-tile">
+          <div class="trh-tile-lbl">⏱ Время сессии</div>
+          <div class="trh-tile-val" id="tile-time-val" style="color:#38bdf8;">${timeVal}</div>
+          <div class="trh-tile-sub" id="tile-time-sub">${timeSub}</div>
+        </div>
+        <div class="trh-tile">
+          <div class="trh-tile-lbl">🔴 В зоне повтора</div>
+          <div class="trh-tile-val" style="color:#fb7185;">${hardCnt}</div>
+          <div class="trh-tile-sub">из ${activePool.length} слов базы</div>
+        </div>
+      `;
+      const pill = document.getElementById("stat-pill");
+      if (pill) pill.textContent = `Сессия: ${sessionCorrect} из ${sessionTotal}`;
+    }
+
+    // IMPROVED SPACED REPETITION WEIGHTED PICKER
+    function pickWeighted() {
+      const mem = getWordMemory(activeTask);
+      let pool = sprintCustomPool || activePool;
+
+      // Filter by rule if selected (outside custom sprint mistakes)
+      if (!sprintCustomPool && activeRuleFilter !== "ALL") {
+        const byRule = pool.filter(w => (w.type || "").toUpperCase() === activeRuleFilter.toUpperCase());
+        if (byRule.length > 0) pool = byRule;
+      }
+
+      // Filter only errors if toggled
+      if (!sprintCustomPool && onlyErrorsMode) {
+        const errPool = pool.filter(w => getMasteryLevel(mem[w.word]) <= 1);
+        if (errPool.length > 0) pool = errPool;
+        else {
+          onlyErrorsMode = false;
+          document.getElementById("btn-err").classList.remove("active-err");
+          showToast("🎉 Сложных слов в этой выборке не осталось!");
+        }
+      }
+
+      // Dynamic cooldown: avoid repeating last 1..3 words depending on pool size
+      const cooldownSize = Math.min(3, Math.max(0, pool.length - 1));
+      const blocked = new Set(recentQueue.slice(-cooldownSize));
+      let candidates = pool.filter(w => !blocked.has(w.word));
+      if (candidates.length === 0) candidates = pool;
+
+      // 5-tier weights:
+      // lvl 0 (Critical error): 15
+      // lvl 1 (Hard / in progress): 8
+      // lvl 2 (New): 5
+      // lvl 3 (Known well): 1.8
+      // lvl 4 (Mastered): 0.35 (very rare maintenance review)
+      const levelWeights = [15, 8, 5, 1.8, 0.35];
+      let totalWeight = 0;
+      const itemsWithW = candidates.map(w => {
+        const lvl = getMasteryLevel(mem[w.word]);
+        const weight = levelWeights[lvl] || 5;
+        totalWeight += weight;
+        return {w, weight};
+      });
+
+      let r = Math.random() * totalWeight;
+      for (let i = 0; i < itemsWithW.length; i++) {
+        r -= itemsWithW[i].weight;
+        if (r <= 0) return itemsWithW[i].w;
+      }
+      return itemsWithW[itemsWithW.length - 1].w;
+    }
+
+    // 5-LEVEL MASTERY TRANSITION LOGIC
+    function recordAnswer(wordKey, isOk) {
+      const mem = getWordMemory(activeTask);
+      const prev = mem[wordKey] || {ok: 0, err: 0, totalErr: 0, streak: 0, lvl: 2};
+      const curLvl = getMasteryLevel(prev);
+
+      if (isOk) {
+        prev.ok = (prev.ok || 0) + 1;
+        prev.streak = (prev.streak || 0) + 1;
+        if (prev.err > 0) prev.err -= 1;
+
+        if (curLvl === 0) {
+          prev.lvl = 1; // Escaped critical error, still in active review
+        } else if (curLvl === 1) {
+          prev.lvl = prev.streak >= 2 ? 3 : 1; // Needs 2 correct in a row to become "Well known"
+        } else if (curLvl === 2) {
+          prev.lvl = 3; // First time right -> Well known
+        } else if (curLvl === 3) {
+          prev.lvl = prev.streak >= 3 ? 4 : 3; // 3+ streak -> Mastered (rare)
+        } else {
+          prev.lvl = 4;
+        }
+      } else {
+        prev.err = Math.min(3, (prev.err || 0) + 1);
+        prev.totalErr = (prev.totalErr || 0) + 1;
+        prev.streak = 0;
+        prev.lvl = 0; // Drops to Critical Error -> will reappear soon and multiple times
+      }
+
+      mem[wordKey] = prev;
+      saveWordMemory(activeTask, mem);
+    }
+
+    function renderSprintSummary() {
+      const arena = document.getElementById("arena");
+      const acc = sprintTarget > 0 ? Math.round((sprintCorrect / sprintTarget) * 100) : 0;
+      const uniqueMistakes = [];
+      const seen = new Set();
+      sprintMistakeItems.forEach(it => {
+        if (!seen.has(it.word)) {
+          seen.add(it.word);
+          uniqueMistakes.push(it);
+        }
+      });
+
+      arena.innerHTML = `
+        <div class="sprint-summary">
+          <div style="font-size:0.85em; font-weight:800; color:#fcd34d; text-transform:uppercase; letter-spacing:0.6px;">⚡ Спринт завершён</div>
+          <div class="sprint-score">${sprintCorrect} из ${sprintTarget} (${acc}%)</div>
+          <div style="color:var(--text-muted); font-size:0.92em;">Время прохождения: <b>${formatDuration(sprintSeconds)}</b></div>
+          ${uniqueMistakes.length > 0
+          ? `<div class="sprint-mistakes-list"><b>Ошибки в спринте (${uniqueMistakes.length}):</b><br/>${uniqueMistakes.map(m => "• " + plainSolvedWord(m)).join("<br/>")}</div>`
+          : `<div style="margin-top:12px; color:#6ee7b7; font-weight:700;">🎉 Идеальный результат без единой ошибки!</div>`
+        }
+          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:18px;">
+            ${uniqueMistakes.length > 0 ? `<button class="trh-btn trh-btn-next" id="btn-sprint-fix">🔁 Отработать ошибки (${uniqueMistakes.length})</button>` : ""}
+            <button class="pill-btn" id="btn-sprint-again" style="height:44px; padding:0 18px;">⚡ Новый спринт</button>
+            <button class="pill-btn" id="btn-sprint-exit" style="height:44px; padding:0 18px;">Вернуться в обычный режим</button>
+          </div>
+        </div>
+      `;
+
+      const btnFix = document.getElementById("btn-sprint-fix");
+      if (btnFix) {
+        btnFix.onclick = () => {
+          sprintCustomPool = uniqueMistakes;
+          sprintTarget = uniqueMistakes.length;
+          sprintCount = 0;
+          sprintCorrect = 0;
+          sprintSeconds = 0;
+          sprintMistakeItems = [];
+          recentQueue = [];
+          renderTask();
+        };
+      }
+
+      document.getElementById("btn-sprint-again").onclick = () => {
+        sprintCustomPool = null;
+        sprintTarget = Math.min(20, activePool.length);
+        sprintCount = 0;
+        sprintCorrect = 0;
+        sprintSeconds = 0;
+        sprintMistakeItems = [];
+        recentQueue = [];
+        renderTask();
+      };
+
+      document.getElementById("btn-sprint-exit").onclick = () => {
+        sprintMode = false;
+        sprintCustomPool = null;
+        const btnSprint = document.getElementById("btn-sprint");
+        btnSprint.classList.remove("active-sprint");
+        btnSprint.textContent = "⚡ Спринт 20";
+        renderTask();
+      };
+    }
+
+    function showNext() {
+      if (activePool.length === 0) return;
+
+      if (sprintMode && sprintCount >= sprintTarget) {
+        renderSprintSummary();
+        return;
+      }
+
+      const item = pickWeighted();
+      currentItem = item;
+      recentQueue.push(item.word);
+      if (recentQueue.length > 6) recentQueue.shift();
+      currentAnswered = false;
+
+      // Reset stage visual state
+      const stage = document.getElementById("word-stage");
+      if (stage) stage.classList.remove("state-ok", "state-err");
+      const explainBox = document.getElementById("explain-box");
+      if (explainBox) explainBox.style.display = "none";
+
+      // Mastery badge with 4 pips
+      const st = getWordMemory(activeTask)[item.word];
+      const lvl = getMasteryLevel(st);
+      const badge = document.getElementById("badge-state");
+      const lvlMeta = [
+        {cls: "b-crit", txt: "🔥 Повторить срочно", pips: 0},
+        {cls: "b-hard", txt: "🟠 Закрепляем", pips: 1},
+        {cls: "b-new", txt: "🆕 Новое слово", pips: 2},
+        {cls: "b-good", txt: "🔵 Знаю хорошо", pips: 3},
+        {cls: "b-mast", txt: "🟢 Знаю отлично", pips: 4}
+      ][lvl];
+
+      let pipsHtml = `<span class="lvl-pips">`;
+      for (let i = 1; i <= 4; i++) {
+        pipsHtml += `<i class="lvl-pip ${i <= lvlMeta.pips ? "on" : ""}"></i>`;
+      }
+      pipsHtml += `</span>`;
+      badge.className = "trh-badge " + lvlMeta.cls;
+      badge.innerHTML = `${lvlMeta.txt} ${pipsHtml}`;
+
+      // Sprint badge
+      const sprintBadge = document.getElementById("badge-sprint");
+      if (sprintMode) {
+        sprintBadge.style.display = "inline-flex";
+        sprintBadge.textContent = `⚡ Спринт: ${sprintCount + 1} / ${sprintTarget}`;
+        const btnSprint = document.getElementById("btn-sprint");
+        if (btnSprint) btnSprint.textContent = `⚡ Спринт: ${sprintCount}/${sprintTarget}`;
+      } else {
+        sprintBadge.style.display = "none";
+      }
+
+      updateTypeBadge();
+
+      const wordCard = document.getElementById("word-card");
+      renderPromptWordCard(wordCard, item);
+
+      const pairRow = document.getElementById("pair-row");
+      pairRow.innerHTML = "";
+
+      const opts = Math.random() < 0.5 ? [item.right, item.wrong] : [item.wrong, item.right];
+      const btns = [];
+
+      const revealExplanation = () => {
+        if (item.note && explainBox) {
+          explainBox.innerHTML = `💡 <b>Пояснение:</b> ${item.note}`;
+          explainBox.style.display = "block";
+        }
+      };
+
+      opts.forEach(val => {
+        const labelTxt = formatDisplayOption(val);
+        const b = document.createElement("button");
+        b.className = "trh-choice-btn";
+        b.textContent = labelTxt;
+        if (labelTxt.length > 7) b.style.fontSize = "1.05em";
+        btns.push(b);
+
+        b.onclick = () => {
+          if (currentAnswered) return;
+          currentAnswered = true;
+          sessionTotal += 1;
+          if (sprintMode) sprintCount += 1;
+          updateTypeBadge();
+
+          const isOk = val === item.right;
+          recordAnswer(item.word, isOk);
+
+          if (isOk) {
+            sessionCorrect += 1;
+            sessionStreak += 1;
+            if (sprintMode) sprintCorrect += 1;
+            if (stage) stage.classList.add("state-ok");
+            b.style.background = "#10b981";
+            b.style.borderColor = "#10b981";
+            b.style.color = "#fff";
+            renderSolvedWordCard(wordCard, item, val, true);
+            if (item.note && showType) revealExplanation();
+          } else {
+            sessionStreak = 0;
+            sessionMistakes.push(plainSolvedWord(item));
+            if (sprintMode) sprintMistakeItems.push(item);
+            if (stage) stage.classList.add("state-err");
+            b.style.background = "#f43f5e";
+            b.style.borderColor = "#f43f5e";
+            b.style.color = "#fff";
+            btns.forEach(other => {
+              if (other.textContent === formatDisplayOption(item.right)) {
+                other.style.background = "#10b981";
+                other.style.borderColor = "#10b981";
+                other.style.color = "#fff";
+              }
+            });
+            renderSolvedWordCard(wordCard, item, val, false);
+            revealExplanation();
+          }
+          renderMasteryBar();
+          renderTiles();
+        };
+        pairRow.appendChild(b);
+      });
+
+      const btnIdk = document.createElement("button");
+      btnIdk.className = "trh-idk-btn";
+      btnIdk.textContent = "🤷 Не знаю";
+      btnIdk.onclick = () => {
+        if (currentAnswered) return;
+        currentAnswered = true;
+        sessionTotal += 1;
+        sessionStreak = 0;
+        if (sprintMode) {
+          sprintCount += 1;
+          sprintMistakeItems.push(item);
+        }
+        updateTypeBadge();
+        recordAnswer(item.word, false);
+        sessionMistakes.push(plainSolvedWord(item));
+        if (stage) stage.classList.add("state-err");
+        btnIdk.style.background = "#f59e0b";
+        btnIdk.style.borderColor = "#f59e0b";
+        btnIdk.style.color = "#111827";
+        btns.forEach(other => {
+          if (other.textContent === formatDisplayOption(item.right)) {
+            other.style.background = "#10b981";
+            other.style.borderColor = "#10b981";
+            other.style.color = "#fff";
+          }
+        });
+        renderSolvedWordCard(wordCard, item, null, false);
+        revealExplanation();
+        renderMasteryBar();
+        renderTiles();
+      };
+      pairRow.appendChild(btnIdk);
+    }
+
+    init();
+  </script>
+</body>
+
+</html>
